@@ -43,7 +43,27 @@ window.GDNN_HUB = (function () {
   // =========================================================================
   function canPostAgencyNotice(user) {
     if (!user) return true;
-    return ["admin", "giam_doc", "pho_giam_doc", "to_truong", "to_pho"].includes(String(user.role || "").toLowerCase());
+    return ["admin", "giam_doc", "pho_giam_doc", "to_truong", "to_pho", "giao_vu", "ke_toan", "ban_tuyen_sinh"].includes(String(user.role || "").toLowerCase());
+  }
+
+  // CHỈ Admin và Ban Giám đốc (Giám đốc + 2 Phó Giám đốc) mới có quyền XÓA Thông báo cơ quan
+  function canDeleteAgencyNotice(user) {
+    if (!user) return true;
+    return ["admin", "giam_doc", "pho_giam_doc"].includes(String(user.role || "").toLowerCase());
+  }
+
+  function isAgencyNoticeOwner(user, notice) {
+    if (!user || !notice) return false;
+    const uk = String(user.username || "").toLowerCase();
+    const fn = String(user.fullName || "").trim().toLowerCase();
+    return (uk && String(notice.authorKey || "").toLowerCase() === uk) ||
+           (fn && String(notice.authorName || "").trim().toLowerCase() === fn);
+  }
+
+  function canRecallAgencyNotice(user, notice) {
+    if (!user || !notice) return false;
+    if (canDeleteAgencyNotice(user)) return true;
+    return canPostAgencyNotice(user) && isAgencyNoticeOwner(user, notice);
   }
 
   function ensureAgencyNotices(yearObj) {
@@ -68,7 +88,12 @@ window.GDNN_HUB = (function () {
         if (payload.fileSize !== undefined) ex.fileSize = payload.fileSize;
         if (payload.fileMime !== undefined) ex.fileMime = payload.fileMime;
         if (payload.hasBlob !== undefined) ex.hasBlob = payload.hasBlob;
+        ex.status = "active";
+        ex.recalledAt = "";
+        ex.recalledBy = "";
+        ex.republishedAt = nowStr;
         ex.updatedAt = nowStr;
+        ex._updatedAt = new Date().toISOString();
         return ex;
       }
     }
@@ -86,8 +111,12 @@ window.GDNN_HUB = (function () {
       fileSize: payload.fileSize || "",
       fileMime: payload.fileMime || "",
       hasBlob: Boolean(payload.hasBlob),
+      status: "active",
+      recalledAt: "",
+      recalledBy: "",
       createdAt: nowStr,
       updatedAt: nowStr,
+      _updatedAt: new Date().toISOString(),
       readBy: { [String(ownerKey).toLowerCase()]: nowStr }
     };
     list.unshift(rec);
@@ -107,10 +136,36 @@ window.GDNN_HUB = (function () {
     return false;
   }
 
+  function recallAgencyNotice(yearObj, id, user) {
+    const list = ensureAgencyNotices(yearObj);
+    const rec = list.find(x => x.id === id);
+    if (!rec) return null;
+    rec.status = "recalled";
+    rec.pinned = false;
+    rec.recalledAt = new Date().toLocaleString("vi-VN");
+    rec.recalledBy = (user && user.fullName) || (user && user.username) || "Người đăng";
+    rec._updatedAt = new Date().toISOString();
+    return rec;
+  }
+
+  function republishAgencyNotice(yearObj, id, user) {
+    const list = ensureAgencyNotices(yearObj);
+    const rec = list.find(x => x.id === id);
+    if (!rec) return null;
+    const nowStr = new Date().toLocaleString("vi-VN");
+    rec.status = "active";
+    rec.recalledAt = "";
+    rec.recalledBy = "";
+    rec.republishedAt = nowStr;
+    rec.updatedAt = nowStr;
+    rec._updatedAt = new Date().toISOString();
+    return rec;
+  }
+
   function countUnreadAgencyNotices(yearObj, user) {
     const list = ensureAgencyNotices(yearObj);
     const k = String((user && (user.username || user.fullName)) || "guest").toLowerCase();
-    return list.filter(n => !(n.readBy && n.readBy[k])).length;
+    return list.filter(n => n.status !== "recalled" && !(n.readBy && n.readBy[k])).length;
   }
 
   function renderAgencyNoticeWordHtml(settings, notice) {
@@ -756,8 +811,13 @@ window.GDNN_HUB = (function () {
     DEFAULT_PERSONAL_FOLDERS,
     HOIGIANG_TEMPLATES,
     canPostAgencyNotice,
+    canDeleteAgencyNotice,
+    isAgencyNoticeOwner,
+    canRecallAgencyNotice,
     ensureAgencyNotices,
     createOrUpdateAgencyNotice,
+    recallAgencyNotice,
+    republishAgencyNotice,
     markAgencyNoticeRead,
     countUnreadAgencyNotices,
     renderAgencyNoticeWordHtml,

@@ -10,7 +10,7 @@
   let state = null;
   let activeModule = "dashboard";
   let activeSubTab = {
-    tuyensinh: "dauvao",
+    tuyensinh: "hocvien",
     bantuyensinh: "quotas",
     hoso: "giaotrinh",
     thuvien: "dekt",
@@ -20,8 +20,8 @@
     admin_users: "users",
     caidat: "donvi"
   };
-  const APP_VERSION = "v1.0.1";
-  const APP_BUILD_CODE = 30919;
+  const APP_VERSION = "v1.0.2";
+  const APP_BUILD_CODE = 30920;
   let activeClassId = "";
   let adminTaskDeptFilter = "all";
   let centerAuditSearch = "";
@@ -1500,7 +1500,7 @@
     } else if (currentUser && !window.GDNN_AUTH.canAccessModule(currentUser, mod)) {
       toast("🔒 Tài khoản của bạn chưa được Admin cấp quyền truy cập phân hệ này!", "warn");
       const allowedMods = (currentUser.permissions && currentUser.permissions.allowedModules) || ["dashboard"];
-      mod = allowedMods.find(k => ["dashboard","tuyensinh","bantuyensinh","hoso","thuvien","hosotrungtam","inbang","chiphi"].includes(k)) || "dashboard";
+      mod = allowedMods.find(k => ["dashboard","tuyensinh","bantuyensinh","hoso","thuvien","hosotrungtam","hoatdongcm","inbang","chiphi"].includes(k)) || "dashboard";
     }
     activeModule = mod;
     if (subTab && activeSubTab[mod] !== undefined) activeSubTab[mod] = subTab;
@@ -1515,10 +1515,11 @@
       dashboard: ["Tổng quan & Luồng liên kết dữ liệu", "Theo dõi toàn vòng đời lớp nghề và kiểm toán chéo toàn hệ thống"],
       vienchuc: ["Hồ sơ Viên chức, Nhân sự & Chữ ký số cá nhân", "Ban Giám đốc • Hành chính – Giáo vụ – Kế toán • Giáo viên • Tự cập nhật hồ sơ, lương, xếp loại & Chữ ký số"],
       tuyensinh: ["Tuyển sinh, Lớp nghề & Bộ Hồ sơ Đăng ký", "Quản lý lớp, Dữ liệu đầu vào GV, Checklist 6/6 hồ sơ và In đóng bộ theo thứ tự 0 → 4"],
-      bantuyensinh: ["Ban Tuyển sinh — Chỉ tiêu 9 Xã (Hoài Ân & An Lão) & Duyệt Tuyển sinh", "Đầu vào: Chỉ tiêu 9 Xã (5 xã Hoài Ân + 4 xã An Lão) • Xử lý: Thư mục Lớp Ban Tuyển sinh duyệt ký • Hoàn thành: Theo dõi & Ban hành DS Trúng tuyển"],
+      bantuyensinh: ["Ban Tuyển sinh — Chỉ tiêu 9 Xã (Hoài Ân & An Lão) & Duyệt Tuyển sinh", "Bước 1: Chỉ tiêu 9 Xã (5 xã Hoài Ân + 4 xã An Lão) • Bước 2: Bảng Theo dõi & Duyệt danh sách • Bước 3: Thư mục Lớp Ban Tuyển sinh ký ban hành DS Trúng tuyển"],
       hoso: ["Hồ sơ Giáo viên", "Đồng hành cùng sự nghiệp giáo dục • Giáo trình, Giáo án, Chấm công, Đề KT 25%, Điểm 5 MĐ & 9 Sổ sách GV"],
       thuvien: ["Thư viện Quản lý Sổ sách & Kiểm duyệt điện tử (Chuẩn vnEdu)", "Cây thư mục Nghề → Mã lớp → Giáo viên • Trình ký số nhiều cấp (Tổ trưởng/Tổ phó → Phó GĐ → Giám đốc) & Phản hồi"],
       hosotrungtam: ["Hồ sơ Trung tâm (Ban Giám đốc)", "Quản lý tập trung Kho Lưu trữ (Mở lớp & Kết thúc) • Duyệt Hồ sơ Chứng từ • 3. Hồ sơ chuyên môn (Đề KT, Giáo án, Tiến độ & Lịch sử)"],
+      hoatdongcm: ["Hoạt động Chuyên môn — Trung tâm GDNN - GDTX Hoài Ân", "Nhóm trao đổi chuyên môn nội bộ (1D-Pro 3 Linh hoạt) • Ghim Đáng chú ý • Bỏ phiếu • Chat Tổ • Lịch vạn niên Âm – Dương"],
       inbang: ["Giáo vụ, VPP & In Bằng (Chuẩn TT 34/2018)", "Ký nhận Văn phòng phẩm (VPP) • In Chứng chỉ Word .docx (EPSON L310 / Canon 2900) • Bảng 12 cột • Sổ cấp CC"],
       chiphi: ["Hồ sơ Kế toán & Dự toán (QĐ 3966 & NQ 39)", "Hồ sơ Kế toán giải ngân 9 Xã • Dự toán 3 phần & Quyết toán tiền ăn • Tra cứu Định mức 21 nghề"],
       admin_users: ["Quản trị Tài khoản, Phân quyền & Bản quyền .MSI", "Cấp tài khoản con cho Giáo viên • Mã kích hoạt không cần Server • Supabase Free • Key .MSI"],
@@ -1590,6 +1591,7 @@
       else if (activeModule === "hoso") body.innerHTML = viewHoSoGiaoVien();
       else if (activeModule === "thuvien") body.innerHTML = viewThuVienSoSach();
       else if (activeModule === "hosotrungtam") body.innerHTML = viewHoSoTrungTam();
+      else if (activeModule === "hoatdongcm") body.innerHTML = viewHoatDongChuyenMon();
       else if (activeModule === "inbang") { body.innerHTML = viewInBang(); attachCertPreviewScale(); }
       else if (activeModule === "chiphi") body.innerHTML = viewChiPhi();
       else if (activeModule === "admin_users") body.innerHTML = viewAdminUsers();
@@ -1841,12 +1843,29 @@
       </div>`;
   }
 
+  function viewHoatDongChuyenMon() {
+    if (window.GDNN_CM && typeof window.GDNN_CM.renderView === "function") {
+      return window.GDNN_CM.renderView(state, currentUser);
+    }
+    return `<div class="card">Đang tải mô-đun Hoạt động chuyên môn...</div>`;
+  }
+
   function viewThongBaoCoQuan() {
     const y = getActiveYear();
-    const notices = window.GDNN_HUB.ensureAgencyNotices(y);
+    const allNotices = window.GDNN_HUB.ensureAgencyNotices(y);
     const canPost = window.GDNN_HUB.canPostAgencyNotice(currentUser);
+    const canDeleteNotice = window.GDNN_HUB.canDeleteAgencyNotice(currentUser);
     const uKey = String((currentUser && (currentUser.username || currentUser.fullName)) || "guest").toLowerCase();
     const unreadCnt = window.GDNN_HUB.countUnreadAgencyNotices(y, currentUser);
+
+    // Ẩn thông báo đã thu hồi đối với người xem thường; chỉ người đăng, Admin & Ban Giám đốc nhìn thấy để tải lại & đưa lên lại
+    const notices = allNotices.filter(n => {
+      if (n.status === "recalled") {
+        return canDeleteNotice || window.GDNN_HUB.isAgencyNoticeOwner(currentUser, n);
+      }
+      return true;
+    });
+    const activePublicCnt = allNotices.filter(n => n.status !== "recalled").length;
 
     const filtered = notices.filter(n => {
       if (ancFilterCat !== "all" && n.category !== ancFilterCat) return false;
@@ -1858,15 +1877,17 @@
     }).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
 
     const cntByCat = {};
-    Object.keys(window.GDNN_HUB.NOTICE_CATEGORIES).forEach(k => { cntByCat[k] = notices.filter(n => n.category === k).length; });
+    Object.keys(window.GDNN_HUB.NOTICE_CATEGORIES).forEach(k => { cntByCat[k] = notices.filter(n => n.status !== "recalled" && n.category === k).length; });
     const activeN = ancActiveViewId ? notices.find(x => x.id === ancActiveViewId) : null;
 
     return `
+      ${window.GDNN_LUNAR ? window.GDNN_LUNAR.renderCompactAgencyBar() : ""}
+
       <div class="anc-hero" style="flex-wrap:nowrap;align-items:flex-start;">
         <div style="flex:1;min-width:0;">
           <div style="font-size:16.5px;font-weight:800;color:#0e2652;letter-spacing:0.15px;">📢 BẢNG THÔNG BÁO CƠ QUAN — ${esc((state.settings.tenDonVi || "TRUNG TÂM GDNN - GDTX HOÀI ÂN").toUpperCase())}</div>
           <div class="anc-hero-sub" style="font-size:12.5px;margin-top:4px;">
-            Kênh thông báo chính thức chung toàn cơ quan năm học <b>${esc(y.label)}</b> • Ban Giám đốc, Tổ chuyên môn &amp; Các hoạt động cơ quan • Tổng: <b>${notices.length} thông báo</b> ${unreadCnt ? `(<span style="color:#b91c1c;font-weight:800;">${unreadCnt} chưa đọc</span>)` : "(Đã đọc đủ)"}
+            Kênh thông báo chính thức chung toàn cơ quan năm học <b>${esc(y.label)}</b> • Ban Giám đốc, Tổ chuyên môn, Văn phòng – Giáo vụ – Kế toán • Đang hiển thị: <b>${activePublicCnt} thông báo</b> ${unreadCnt ? `(<span style="color:#b91c1c;font-weight:800;">${unreadCnt} chưa đọc</span>)` : "(Đã đọc đủ)"}
           </div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-shrink:0;margin-left:auto;">
@@ -1902,13 +1923,17 @@
           const cm = window.GDNN_HUB.NOTICE_CATEGORIES[n.category] || window.GDNN_HUB.NOTICE_CATEGORIES.chidao;
           const isRead = Boolean(n.readBy && n.readBy[uKey]);
           const readCount = n.readBy ? Object.keys(n.readBy).length : 0;
+          const isRecalled = n.status === "recalled";
+          const canRecallThis = window.GDNN_HUB.canRecallAgencyNotice(currentUser, n);
           return `
-            <div class="anc-card ${n.pinned ? "is-pinned" : ""} ${!isRead ? "is-unread" : ""}">
+            <div class="anc-card ${n.pinned ? "is-pinned" : ""} ${!isRead && !isRecalled ? "is-unread" : ""}" style="${isRecalled ? "background:#fffbeb;border:1.5px dashed #f59e0b;" : ""}">
               <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                   ${n.pinned ? `<span class="badge badge-warn" style="font-weight:800;">📌 GHIM QUAN TRỌNG</span>` : ""}
                   <span class="badge" style="background:${cm.bg};color:${cm.color};border:1px solid ${cm.border};font-weight:700;">${cm.icon} ${esc(cm.label)}</span>
-                  <span class="badge ${isRead ? "badge-ok" : "badge-err"}" style="font-size:10.5px;">${isRead ? "✓ Đã xem" : "🔴 Thông báo mới"}</span>
+                  ${isRecalled
+                    ? `<span class="badge badge-warn" style="font-size:10.5px;font-weight:800;">↩️ Đã thu hồi (${esc(n.recalledAt || "")}) — Đang ẩn khỏi bảng tin chung</span>`
+                    : `<span class="badge ${isRead ? "badge-ok" : "badge-err"}" style="font-size:10.5px;">${isRead ? "✓ Đã xem" : "🔴 Thông báo mới"}</span>`}
                 </div>
                 <span style="font-size:11.5px;color:#52667d;">🕒 ${esc(n.createdAt)} • 👁️ ${readCount} lượt xem</span>
               </div>
@@ -1921,8 +1946,10 @@
                   <button type="button" class="btn btn-primary btn-sm" onclick="GDNN_APP.ancViewNotice('${n.id}')">👁️ Xem chi tiết</button>
                   <button type="button" class="btn btn-outline btn-sm" onclick="GDNN_APP.ancDownloadNotice('${n.id}')">↓ Tải thông báo</button>
                   <button type="button" class="btn btn-outline btn-sm" onclick="GDNN_APP.ancPrintNotice('${n.id}')">🖨️ In</button>
-                  ${canPost ? `<button type="button" class="btn btn-amber btn-sm" onclick="GDNN_APP.ancOpenEditorModal('${n.id}')">✏️ Sửa</button>` : ""}
-                  ${canPost ? `<button type="button" class="btn btn-danger btn-sm" onclick="GDNN_APP.ancDeleteNotice('${n.id}')">🗑️ Xóa</button>` : ""}
+                  ${canDeleteNotice ? `<button type="button" class="btn btn-outline btn-sm" onclick="GDNN_APP.ancOpenEditorModal('${n.id}')">✏️ Sửa</button>` : ""}
+                  ${(!isRecalled && canRecallThis) ? `<button type="button" class="btn btn-amber btn-sm" onclick="GDNN_APP.ancRecallNotice('${n.id}')" title="Thu hồi thông báo khỏi bảng tin chung để chỉnh sửa &amp; đưa lên lại">↩️ Thu hồi</button>` : ""}
+                  ${(isRecalled && canRecallThis) ? `<button type="button" class="btn btn-success btn-sm" style="font-weight:700;" onclick="GDNN_APP.ancReloadAndEditNotice('${n.id}')" title="Tải lại toàn bộ nội dung để chỉnh sửa và đưa lên bảng tin chung lại">📥 Tải lại nội dung &amp; Đưa lên lại</button>` : ""}
+                  ${canDeleteNotice ? `<button type="button" class="btn btn-danger btn-sm" onclick="GDNN_APP.ancDeleteNotice('${n.id}')" title="Chỉ Admin &amp; Ban Giám đốc có quyền xóa vĩnh viễn">🗑️ Xóa</button>` : ""}
                 </div>
               </div>
             </div>`;
@@ -3029,7 +3056,7 @@
   }
 
   function viewTuyenSinh() {
-    const sub = ensureAllowedSub("tuyensinh", "dauvao");
+    const sub = ensureAllowedSub("tuyensinh", "hocvien");
     const y = getActiveYear();
     const lop = getActiveClass();
     const students = lop ? y.hocVienList.filter(h => h.lopId === lop.id) : [];
@@ -3039,7 +3066,7 @@
       content = renderOpeningDocsWorkbench(y, lop);
     } else if (sub === "hocvien") {
       if (!lop) {
-        content = renderNoClassEmptyState("Bước 2 — Danh sách Học viên & Checklist 6/6");
+        content = renderNoClassEmptyState("Bước 1 — Danh sách Học viên & Checklist 6/6");
       } else {
       const sortedStudents = (window.GDNN_RAW_CONVERTER && window.GDNN_RAW_CONVERTER.sortStudentsVietnameseABC)
         ? window.GDNN_RAW_CONVERTER.sortStudentsVietnameseABC(students)
@@ -3073,12 +3100,12 @@
           <div class="card-header">
             <div>
               <h3 class="card-title">👥 Danh sách Học viên &amp; Checklist 6/6 — Lớp ${lop ? esc(lop.maLop) : ""} (${filteredHvList.length}/${students.length} HV • Tự sắp xếp ABC)</h3>
-              <div style="font-size:12px;color:#52667d;">Kiểm tra và chỉnh sửa đầy đủ 30 trường thông tin của từng học viên trước khi bấm <b>✅ Duyệt &amp; Gửi Ban Tuyển sinh</b>.</div>
+              <div style="font-size:12px;color:#52667d;">Kiểm tra và chỉnh sửa đầy đủ 30 trường thông tin của từng học viên rồi bấm <b>💾 Lưu</b> để lưu dữ liệu và chuyển sang <b>Bước 2 (Khởi tạo Lớp &amp; Đầu vào)</b>.</div>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
               ${(canOriginateClasses() && !isLockedSent) ? `<button class="btn btn-primary btn-sm" onclick="GDNN_APP.openAddStudentModal()">+ Thêm học viên</button>` : ""}
               <button class="btn btn-outline btn-sm" onclick="GDNN_APP.sortActiveClassStudentsABC()" title="Sắp xếp lại danh sách theo Tên ABC tiếng Việt &amp; tự đánh lại SBD">🔤 Sắp xếp ABC</button>
-              ${(canOriginateClasses() && !isLockedSent) ? `<button class="btn btn-success btn-sm" style="font-weight:700;" onclick="GDNN_APP.admSyncActiveClassToIntakeAndGo()">✅ Duyệt &amp; Gửi Ban Tuyển sinh</button>` : ""}
+              ${(canOriginateClasses() && !isLockedSent) ? `<button class="btn btn-success btn-sm" style="font-weight:700;" onclick="GDNN_APP.admSaveActiveClassAndGoToIntake()" title="Lưu dữ liệu học viên và chuyển sang Tab 2 (Khởi tạo Lớp &amp; Đầu vào) để GV duyệt &amp; gửi Ban TS">💾 Lưu</button>` : ""}
               ${isLockedSent ? `<span class="badge ${linkedSub.status === "ban_ts_da_duyet" ? "badge-ok" : "badge-warn"}" style="padding:6px 10px;">🔒 ${linkedSub.status === "ban_ts_da_duyet" ? "Ban TS đã duyệt ban hành (Khóa xóa)" : "Đã gửi chờ Ban TS duyệt (Khóa xóa)"}</span>` : ""}
             </div>
           </div>
@@ -3194,8 +3221,9 @@
         })
         .sort((a, b) => window.GDNN_ADMISSION.naturalCmp(a.maLop, b.maLop));
 
+      const isSubGvApproved = (s) => Boolean(s && (s.teacherApproved || s.status === "cho_ban_ts" || s.status === "ban_ts_da_duyet" || s.boardApproved));
       const totalHvIntake = filteredSubs.reduce((a, s) => a + (s.students || []).length, 0);
-      const gvApprovedCnt = filteredSubs.filter(s => s.teacherApproved).length;
+      const gvApprovedCnt = filteredSubs.filter(s => isSubGvApproved(s)).length;
       const sentBoardCnt = filteredSubs.filter(s => s.status === "cho_ban_ts" || s.status === "ban_ts_da_duyet").length;
       const boardDoneCnt = filteredSubs.filter(s => s.status === "ban_ts_da_duyet").length;
 
@@ -3250,7 +3278,10 @@
                 const draftCnt = hasDraft ? s.draftStudents.length : 0;
                 const cardCls = hasDraft ? "st-pending" : (s.status === "ban_ts_da_duyet" ? "st-approved" : (s.status === "cho_ban_ts" ? "st-pending" : (s.status === "ban_ts_tra_sua" ? "st-rejected" : "")));
                 const isOriginator = canOriginateClasses();
-                const needApproveBtn = isOriginator && (hasDraft || !s.teacherApproved || s.status === "nhap_lieu" || s.status === "gv_thu_hoi" || s.status === "ban_ts_tra_sua");
+                const gvOk = isSubGvApproved(s);
+                const gvOkTime = s.teacherApprovedAt || s.submittedToBoardAt || s.boardApprovedAt || s.updatedAt || "";
+                const isSentLocked = (s.status === "cho_ban_ts" || s.status === "ban_ts_da_duyet");
+                const needApproveBtn = isOriginator && (hasDraft || (!isSentLocked && (!gvOk || s.status === "nhap_lieu" || s.status === "gv_thu_hoi" || s.status === "ban_ts_tra_sua")));
 
                 return `
                   <div class="adm-class-card ${cardCls}">
@@ -3276,8 +3307,8 @@
                         <div>📅 <b>Thời gian:</b> ${esc(s.tuNgay || "—")} → ${esc(s.denNgay || "—")}</div>
                         <div>👨‍🏫 <b>Người tuyển sinh:</b> ${esc(s.nguoiTuyenSinh)}</div>
                         <div>📄 <b>File DS đang lưu:</b> ${esc(s.sourceFileName || "Chưa nạp file")}</div>
-                        <div style="margin-top:3px;font-weight:700;color:${(s.teacherApproved && !hasDraft) ? "#1f614c" : "#8a5e1d"};">
-                          ${hasDraft ? "⏳ Nháp chỉnh sửa — Chờ GV bấm Duyệt để cập nhật đồng bộ" : (s.teacherApproved ? `✅ GV đã duyệt (${esc(s.teacherApprovedAt)})` : "📝 Trạng thái Nháp — Chưa duyệt gửi")}
+                        <div style="margin-top:3px;font-weight:700;color:${(gvOk && !hasDraft) ? "#1f614c" : "#8a5e1d"};">
+                          ${hasDraft ? "⏳ Nháp chỉnh sửa — Chờ GV bấm Duyệt để cập nhật đồng bộ" : (gvOk ? `✅ GV đã duyệt${gvOkTime ? ` (${esc(gvOkTime)})` : ""}` : "📝 Trạng thái Nháp — Chưa duyệt gửi")}
                         </div>
                         <div style="font-size:11px;color:${qChk.ok ? "#1f614c" : "#8a5e1d"};">${esc(qChk.label)}</div>
                       </div>
@@ -3408,8 +3439,8 @@
     const { submissions: tsSubs } = window.GDNN_ADMISSION.ensureAdmissionState(state, y);
     return `
       <div class="ts-workflow-strip" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));">
-        ${canSeeSub("tuyensinh","dauvao") ? `<button class="ts-wf-pill ${sub==='dauvao'?'active':''}" onclick="GDNN_APP.setSub('tuyensinh','dauvao')"><span class="ts-wf-num">1</span><div><div class="ts-wf-title">Khởi tạo Lớp &amp; Đầu vào</div><div class="ts-wf-sub">Nhập → Gửi Ban TS (9 Xã • ${tsSubs.length} lớp)</div></div></button>` : ""}
-        ${canSeeSub("tuyensinh","hocvien") ? `<button class="ts-wf-pill ${sub==='hocvien'?'active':''}" onclick="GDNN_APP.setSub('tuyensinh','hocvien')"><span class="ts-wf-num">2</span><div><div class="ts-wf-title">Danh sách HV &amp; Checklist 6/6</div><div class="ts-wf-sub">Xử lý lớp đã mở (${students.length} HV)</div></div></button>` : ""}
+        ${canSeeSub("tuyensinh","hocvien") ? `<button class="ts-wf-pill ${sub==='hocvien'?'active':''}" onclick="GDNN_APP.setSub('tuyensinh','hocvien')"><span class="ts-wf-num">1</span><div><div class="ts-wf-title">Danh sách HV &amp; Checklist 6/6</div><div class="ts-wf-sub">Xem, sửa &amp; Lưu (${students.length} HV)</div></div></button>` : ""}
+        ${canSeeSub("tuyensinh","dauvao") ? `<button class="ts-wf-pill ${sub==='dauvao'?'active':''}" onclick="GDNN_APP.setSub('tuyensinh','dauvao')"><span class="ts-wf-num">2</span><div><div class="ts-wf-title">Khởi tạo Lớp &amp; Đầu vào</div><div class="ts-wf-sub">GV Duyệt &amp; Gửi Ban TS (9 Xã • ${tsSubs.length} lớp)</div></div></button>` : ""}
         ${canSeeSub("tuyensinh","dangky") ? `<button class="ts-wf-pill ${sub==='dangky'?'active':''}" onclick="GDNN_APP.setSub('tuyensinh','dangky')"><span class="ts-wf-num">3</span><div><div class="ts-wf-title">Bộ Hồ sơ Đăng ký (0 → 4)</div><div class="ts-wf-sub">Hoàn thiện • In bộ ĐK, SYLL, Cam kết</div></div></button>` : ""}
       </div>
       ${content}`;
@@ -3430,7 +3461,8 @@
     const boardItemsAll = window.GDNN_ADMISSION.getBoardVisibleSubmissions(y);
     const cntWaitBoard = submissions.filter(s => s.status === "cho_ban_ts").length;
     const cntApprovedBoard = submissions.filter(s => s.status === "ban_ts_da_duyet").length;
-    const cntGvReady = submissions.filter(s => s.teacherApproved).length;
+    const isBtsGvApproved = (s) => Boolean(s && (s.teacherApproved || s.status === "cho_ban_ts" || s.status === "ban_ts_da_duyet" || s.boardApproved));
+    const cntGvReady = submissions.filter(s => isBtsGvApproved(s)).length;
 
     let body = "";
 
@@ -3470,7 +3502,7 @@
               <div style="font-size:11.5px;color:#475569;margin-top:7px;line-height:1.48;">
                 <div>👨‍🏫 <b>Người tuyển sinh:</b> ${esc(s.nguoiTuyenSinh)}</div>
                 <div>📌 <b>Địa bàn:</b> ${esc(s.diaDiem || s.commune)} • <b>Học:</b> ${esc(s.tuNgay || "—")} → ${esc(s.denNgay || "—")}</div>
-                <div>${s.teacherApproved ? `<span style="color:#15803d;font-weight:700;">✅ GV đã duyệt (${esc(s.teacherApprovedAt)})</span>` : `<span style="color:#b45309;">⏳ GV chưa xác nhận duyệt</span>`}</div>
+                <div>${isBtsGvApproved(s) ? `<span style="color:#15803d;font-weight:700;">✅ GV đã duyệt${(s.teacherApprovedAt || s.submittedToBoardAt) ? ` (${esc(s.teacherApprovedAt || s.submittedToBoardAt)})` : ""}</span>` : `<span style="color:#b45309;">⏳ GV chưa xác nhận duyệt</span>`}</div>
                 ${s.boardApproved ? `<div style="color:#047857;font-weight:700;">🏛️ Ban TS đã ký duyệt: ${esc(s.boardApprovedBy)} (${esc(s.boardSignatureHash)})</div>` : ""}
                 <div style="margin-top:3px;font-size:11px;font-weight:700;color:${qChk.ok ? "#047857" : "#b91c1c"};">${esc(qChk.label)}</div>
               </div>
@@ -3638,30 +3670,7 @@
             </div>`).join("")}
         </div>` : ""}
 
-        ${admQuotaManualTab === "communes" ? "btn-primary" : "btn-outline"}" style="flex:1;justify-content:center;" onclick="GDNN_APP.admSetQuotaManualTab('communes')">📍 Bảng 9 Xã (${stats.byCommune.length})</button>
-                <button class="btn btn-sm ${admQuotaManualTab === "vocations" ? "btn-primary" : "btn-outline"}" style="flex:1;justify-content:center;" onclick="GDNN_APP.admSetQuotaManualTab('vocations')">🎓 Chi tiết Nghề (${vocPlan.length})</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- THẺ TIẾN ĐỘ TỪNG XÃ -->
-        <div class="adm-commune-grid">
-          ${stats.byCommune.map(c => `
-            <div class="adm-commune-card">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <b style="font-size:13.5px;color:#0b2e52;">📍 ${esc(c.commune)}</b> <span class="commune-area-pill ${c.area === "an_lao" ? "al" : "ha"}">${esc(c.areaShort || "")}</span>
-                <span class="badge ${c.pct >= 100 ? "badge-ok" : "badge-blue"}">${c.pct}%</span>
-              </div>
-              <div class="adm-quota-bar-track"><div class="adm-quota-bar-fill ${c.pct > 100 ? "over" : ""}" style="width:${Math.min(100, c.pct)}%;"></div></div>
-              <div style="font-size:11.5px;color:#334155;margin-top:8px;line-height:1.5;">
-                <div>🌾 <b>Nông nghiệp:</b> ${c.nnStudentsActual} / ${c.nnStudentsTarget} HV (${c.nnClassesActual}/${c.nnClassesTarget} lớp)</div>
-                <div>🏭 <b>Phi nông nghiệp:</b> ${c.pnnStudentsActual} / ${c.pnnStudentsTarget} HV (${c.pnnClassesActual}/${c.pnnClassesTarget} lớp)</div>
-                <div style="font-size:10.5px;color:#64748b;">🏛️ ${esc(c.communeContact || "UBND xã")} ${c.programSource ? `• ${esc(c.programSource)}` : ""}</div>
-                <div style="margin-top:3px;font-weight:700;color:${c.remaining <= 0 ? "#15803d" : "#b45309"};">${c.remaining > 0 ? `Còn thiếu: ${c.remaining} HV` : (c.remaining === 0 ? "✓ Hoàn thành đủ chỉ tiêu" : `Vượt chỉ tiêu: +${Math.abs(c.remaining)} HV`)}</div>
-              </div>
-            </div>`).join("")}
-        </div>
+        <!-- Đã làm sạch khối nút HTML lỗi vỡ và lưới thẻ lặp (dùng thanh công cụ phía trên) -->
 
         ${admQuotaManualTab === "communes" ? `
         <div class="card">
@@ -3813,39 +3822,43 @@
               <button class="btn btn-primary btn-sm" onclick="GDNN_APP.admPrintReport()">🖨️ In Báo cáo A4</button>
             </div>
           </div>
-          <div class="tbl-wrap">
-            <table class="data-table">
+          <div class="tbl-wrap" style="overflow-x:auto;">
+            <table class="data-table" style="font-size:11.8px;table-layout:auto;width:100%;">
               <thead><tr>
-                <th style="text-align:center;">STT</th>
-                <th>Mã lớp</th>
-                <th>Ngành nghề &amp; Nhóm ngành</th>
-                <th style="text-align:center;">SL Tuyển sinh</th>
-                <th>Xã &amp; Địa bàn tuyển sinh</th>
-                <th>Tên người tuyển sinh</th>
-                <th>GV duyệt</th>
-                <th>Ban TS duyệt</th>
+                <th style="text-align:center;width:36px;">STT</th>
+                <th style="white-space:nowrap;">Mã lớp</th>
+                <th>Ngành nghề</th>
+                <th style="text-align:center;white-space:nowrap;">SL HV</th>
+                <th>Xã &amp; Địa bàn</th>
+                <th>Người tuyển sinh</th>
+                <th style="white-space:nowrap;">GV duyệt</th>
+                <th style="white-space:nowrap;">Ban TS duyệt</th>
                 <th>Đối soát chỉ tiêu</th>
-                <th>Thao tác</th>
+                <th style="text-align:center;min-width:168px;">Thao tác</th>
               </tr></thead>
               <tbody>
-                ${sortedSubs.length === 0 ? `<tr><td colspan="10" style="text-align:center;color:#64748b;padding:20px;">Chưa có dữ liệu tuyển sinh nào. Hãy tạo lớp tại Tuyển sinh → Bước 2 (Dữ liệu Đầu vào &amp; QL Lớp GV).</td></tr>` :
+                ${sortedSubs.length === 0 ? `<tr><td colspan="10" style="text-align:center;color:#64748b;padding:20px;">Chưa có dữ liệu tuyển sinh nào. Hãy tạo lớp tại Tuyển sinh → Bước 2 (Khởi tạo Lớp &amp; Đầu vào).</td></tr>` :
                   sortedSubs.map((s, idx) => {
                     const sec = window.GDNN_ADMISSION.SECTOR_META[s.sector] || window.GDNN_ADMISSION.SECTOR_META.phi_nong_nghiep;
                     const sm = window.GDNN_ADMISSION.getStatusMeta(s.status);
                     const chk = window.GDNN_ADMISSION.validateSubmissionAgainstQuota(s, y);
+                    const gvOk = isBtsGvApproved(s);
+                    const btsDone = s.status === "ban_ts_da_duyet";
                     return `<tr>
                       <td style="text-align:center;">${idx + 1}</td>
-                      <td><b>${esc(s.maLop)}</b><div style="font-size:10.5px;color:#64748b;">${esc(s.trinhDo || "Sơ cấp")}</div></td>
+                      <td style="white-space:nowrap;"><b>${esc(s.maLop)}</b><div style="font-size:10px;color:#64748b;">${esc(s.trinhDo || "Sơ cấp")}</div></td>
                       <td><b>${esc(s.tenNgheVN)}</b><div><span class="adm-sector-pill" style="background:${sec.bg};color:${sec.color};margin-top:2px;">${sec.icon} ${esc(sec.label)}</span></div></td>
-                      <td style="text-align:center;font-weight:800;font-size:13px;">${(s.students || []).length} HV</td>
-                      <td><b>📍 ${esc(s.commune)}</b><div style="font-size:11px;color:#64748b;">${esc(s.diaDiem || "")}</div></td>
-                      <td><b>${esc(s.nguoiTuyenSinh)}</b><div style="font-size:10.5px;color:#64748b;">${esc(s.tuNgay || "")} → ${esc(s.denNgay || "")}</div></td>
-                      <td style="font-size:11.5px;">${s.teacherApproved ? `<span class="badge badge-ok">✓ Đã duyệt</span>` : `<span class="badge badge-warn">Chưa duyệt</span>`}</td>
+                      <td style="text-align:center;font-weight:800;white-space:nowrap;">${(s.students || []).length} HV</td>
+                      <td><b>📍 ${esc(s.commune)}</b><div style="font-size:10.5px;color:#64748b;">${esc(s.diaDiem || "")}</div></td>
+                      <td><b>${esc(s.nguoiTuyenSinh)}</b><div style="font-size:10px;color:#64748b;">${esc(s.tuNgay || "")} → ${esc(s.denNgay || "")}</div></td>
+                      <td style="white-space:nowrap;">${gvOk ? `<span class="badge badge-ok">✓ Đã duyệt</span>` : `<span class="badge badge-warn">Chưa duyệt</span>`}</td>
                       <td><span class="badge ${sm.badge}">${sm.icon} ${esc(sm.label)}</span></td>
-                      <td style="font-size:11.5px;color:${chk.ok ? "#047857" : "#b91c1c"};font-weight:600;">${esc(chk.label)}</td>
-                      <td style="white-space:nowrap;">
-                        <button class="btn btn-outline btn-sm" onclick="GDNN_APP.admOpenInspectModal('${s.id}')">👁️ Xem</button>
-                        ${isBoardMember ? `<button class="btn btn-primary btn-sm" onclick="GDNN_APP.admBoardApproveAndIssue('${s.id}', true)" title="Ban hành DS Trúng tuyển">📜 DS TT</button>` : ""}
+                      <td style="font-size:11px;color:${chk.ok ? "#047857" : "#b91c1c"};font-weight:600;">${esc(chk.label)}</td>
+                      <td style="white-space:nowrap;text-align:center;">
+                        <div style="display:inline-flex;gap:4px;flex-wrap:nowrap;align-items:center;">
+                          <button type="button" class="btn btn-outline btn-sm" style="padding:4px 7px;" onclick="GDNN_APP.admOpenInspectModal('${s.id}')">👁️ Xem</button>
+                          ${isBoardMember ? `<button type="button" class="btn ${btsDone ? "btn-primary" : "btn-success"} btn-sm" style="padding:4px 8px;font-weight:700;" onclick="GDNN_APP.admBoardApproveAndMoveToFolder('${s.id}')" title="Duyệt danh sách (không in DS TT) và chuyển dữ liệu sang Thư mục Lớp Ban Tuyển sinh (Bước 3)">✅ Duyệt danh sách</button>` : ""}
+                        </div>
                       </td>
                     </tr>`;
                   }).join("")}
@@ -3881,8 +3894,8 @@
 
       <div class="ts-workflow-strip" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));">
         ${canSeeSub("bantuyensinh","quotas") ? `<button class="ts-wf-pill ${sub==='quotas'?'active':''}" onclick="GDNN_APP.setSub('bantuyensinh','quotas')"><span class="ts-wf-num">1</span><div><div class="ts-wf-title">Chỉ tiêu 9 Xã (NN &amp; Phi NN)</div><div class="ts-wf-sub">Đầu vào • Kế hoạch Trung tâm ↔ UBND Xã (${stats.totals.targetTotal} HV)</div></div></button>` : ""}
-        ${canSeeSub("bantuyensinh","folder") ? `<button class="ts-wf-pill ${sub==='folder'?'active':''}" onclick="GDNN_APP.setSub('bantuyensinh','folder')"><span class="ts-wf-num">2</span><div><div class="ts-wf-title">Thư mục Lớp Ban Tuyển sinh (${boardItemsAll.length})</div><div class="ts-wf-sub">Xử lý • Đối soát chỉ tiêu, duyệt ký &amp; ban hành DS TT</div></div></button>` : ""}
-        ${canSeeSub("bantuyensinh","tracking") ? `<button class="ts-wf-pill ${sub==='tracking'?'active':''}" onclick="GDNN_APP.setSub('bantuyensinh','tracking')"><span class="ts-wf-num">3</span><div><div class="ts-wf-title">Bảng Theo dõi &amp; Báo cáo Tuyển sinh</div><div class="ts-wf-sub">Hoàn thành • Thống kê theo xã, người tuyển sinh &amp; in A4</div></div></button>` : ""}
+        ${canSeeSub("bantuyensinh","tracking") ? `<button class="ts-wf-pill ${sub==='tracking'?'active':''}" onclick="GDNN_APP.setSub('bantuyensinh','tracking')"><span class="ts-wf-num">2</span><div><div class="ts-wf-title">Bảng Theo dõi &amp; Báo cáo Tuyển sinh</div><div class="ts-wf-sub">Kiểm tra &amp; Duyệt danh sách chuyển sang Thư mục</div></div></button>` : ""}
+        ${canSeeSub("bantuyensinh","folder") ? `<button class="ts-wf-pill ${sub==='folder'?'active':''}" onclick="GDNN_APP.setSub('bantuyensinh','folder')"><span class="ts-wf-num">3</span><div><div class="ts-wf-title">Thư mục Lớp Ban Tuyển sinh (${boardItemsAll.length})</div><div class="ts-wf-sub">Hoàn thành • Ký duyệt &amp; Ban hành DS Trúng tuyển</div></div></button>` : ""}
       </div>
       ${body}`;
   }
@@ -9741,6 +9754,24 @@
   }
 
   window.GDNN_APP = {
+    getAppCtx() {
+      return {
+        state,
+        currentUser,
+        activeYear: getActiveYear(),
+        save,
+        renderCurrentModule,
+        renderSidebarUserBox,
+        openModal,
+        closeModal,
+        toast,
+        esc,
+        notifyActionSuccess
+      };
+    },
+    openCustomModal(title, bodyHtml, footHtml = "", boxClass = "") {
+      openModal(title, bodyHtml, footHtml, boxClass);
+    },
     closeModal,
     go(mod, sub) { switchModule(mod, sub); },
     setSub(mod, sub) { activeSubTab[mod] = sub; if (window.GDNN_SAVER) window.GDNN_SAVER.setContext(mod, sub); renderTopbarFolderBtn();
@@ -10228,6 +10259,48 @@
       selectedStudentIds = [];
       await save(); syncCertListFromActiveClass(); renderCurrentModule();
       toast(`🧹 Đã xóa sạch toàn bộ ${cnt} học viên của lớp ${lop.maLop}!`, "warn");
+    },
+
+    // Bước 1 (Danh sách HV) -> Nút Lưu: CHỈ lưu dữ liệu và chuyển sang Tab 2 (Khởi tạo Lớp & Đầu vào), không gửi Ban TS tại đây
+    async admSaveActiveClassAndGoToIntake() {
+      const y = getActiveYear(), lop = getActiveClass();
+      if (!lop) return toast("Vui lòng chọn một lớp trước!", "warn");
+      const students = (y.hocVienList || []).filter(h => h.lopId === lop.id);
+      if (!students.length) return toast("Lớp chưa có học viên nào! Hãy thêm hoặc nạp danh sách trước khi lưu.", "warn");
+      window.GDNN_ADMISSION.ensureAdmissionState(state, y);
+      const existing = y.admissionSubmissions.find(x => x.linkedLopId === lop.id || String(x.maLop || "").toUpperCase() === String(lop.maLop || "").toUpperCase());
+      const communes = window.GDNN_ADMISSION.getCommuneList(y);
+      const sorted = window.GDNN_RAW_CONVERTER.sortStudentsVietnameseABC(students, lop.maLop);
+
+      if (existing && (existing.status === "cho_ban_ts" || existing.status === "ban_ts_da_duyet")) {
+        window.GDNN_ADMISSION.stageDraftUpdate(y, existing.id, sorted, existing.sourceFileName || "", getActiveActorName());
+      } else {
+        window.GDNN_ADMISSION.createOrUpdateTeacherIntake(y, {
+          id: existing ? existing.id : "",
+          maLop: lop.maLop,
+          maNghe: lop.maNghe || (existing && existing.maNghe) || "",
+          tenNgheVN: lop.tenNgheVN,
+          commune: (existing && existing.commune) || window.GDNN_ADMISSION.detectCommuneFromText(lop.diaDiem || lop.maLop, communes),
+          diaDiem: lop.diaDiem,
+          trinhDo: lop.trinhDo || "Sơ cấp bậc 1",
+          tuNgay: lop.ngayKhaiGiang,
+          denNgay: lop.ngayBeGiang,
+          nguoiTuyenSinh: (existing && existing.nguoiTuyenSinh) || getActiveActorName(),
+          ownerUsername: (existing && existing.ownerUsername) || (currentUser && currentUser.username) || "admin",
+          linkedLopId: lop.id,
+          sourceFileName: (existing && existing.sourceFileName) || `Danh sách lớp ${lop.maLop} (${sorted.length} HV)`,
+          students: JSON.parse(JSON.stringify(sorted))
+        });
+      }
+      lop.siSo = sorted.length;
+      await save();
+      activeSubTab.tuyensinh = "dauvao";
+      renderTopbarClassSelect();
+      renderCurrentModule();
+      notifyActionSuccess(
+        `Đã lưu danh sách lớp ${lop.maLop} (${sorted.length} HV)!`,
+        "Hệ thống đã chuyển sang Bước 2 (Khởi tạo Lớp & Đầu vào). Hãy kiểm tra thẻ lớp và bấm ✅ GV Duyệt & Gửi Ban TS để hoàn tất."
+      );
     },
 
     async admSyncActiveClassToIntakeAndGo() {
@@ -11031,6 +11104,23 @@
       toast(`📊 Đã xuất lớp "${s.maLop}" ra Form 30 cột bôi màu TNR 12pt!`, "ok");
     },
 
+    // Ban Tuyển sinh Tab 2 -> Nút Duyệt danh sách: Duyệt (không in DS TT) và tự chuyển dữ liệu sang Tab 3 (Thư mục Lớp Ban Tuyển sinh)
+    async admBoardApproveAndMoveToFolder(subId) {
+      if (!window.GDNN_ADMISSION.canManageAdmissionBoard(currentUser)) {
+        return toast("🔒 Chỉ Thành viên Ban Tuyển sinh (do Admin phân quyền) hoặc Admin mới được duyệt danh sách!", "warn");
+      }
+      const y = getActiveYear();
+      window.GDNN_ADMISSION.ensureAdmissionState(state, y);
+      const sub = y.admissionSubmissions.find(x => x.id === subId);
+      if (!sub) return;
+      if (sub.status !== "ban_ts_da_duyet") {
+        await this.admBoardApproveAndIssue(subId, false);
+      }
+      activeSubTab.bantuyensinh = "folder";
+      renderCurrentModule();
+      toast(`📂 Đã chuyển lớp "${sub.maLop}" sang 3. Thư mục Lớp Ban Tuyển sinh!`, "ok");
+    },
+
     async admBoardApproveAndIssue(subId, issueAdmittedXlsx = false) {
       if (!window.GDNN_ADMISSION.canManageAdmissionBoard(currentUser)) {
         return toast("🔒 Chỉ Thành viên Ban Tuyển sinh (do Admin phân quyền) hoặc Admin mới được duyệt ký!", "warn");
@@ -11158,6 +11248,13 @@
           const { centerRecords, accountingRecords } = window.GDNN_CENTER.ensureCenterState(state, y);
           y.centerRecords = centerRecords.filter(r => !removedIds.has(r.lopId) && r.maLop !== sub.maLop);
           y.accountingRecords = accountingRecords.filter(r => !removedIds.has(r.lopId) && r.maLop !== sub.maLop);
+        }
+      }
+      const actorDel = (currentUser && currentUser.username) || "admin";
+      if (window.GDNN_CLOUD && window.GDNN_CLOUD.markRecordDeleted) {
+        await window.GDNN_CLOUD.markRecordDeleted(state, y.id, "admissions", subId, actorDel);
+        for (const lid of removedIds) {
+          await window.GDNN_CLOUD.markRecordDeleted(state, y.id, "classes", lid, actorDel);
         }
       }
       const remVisible = getVisibleClassesForActiveYear();
@@ -12720,19 +12817,51 @@
       window.GDNN_DOCS.printHtmlDocument(window.GDNN_HUB.renderAgencyNoticeWordHtml(state.settings, n), false);
     },
 
-    async ancDeleteNotice(id) {
-      if (!window.GDNN_HUB.canPostAgencyNotice(currentUser)) return toast("🔒 Bạn không có quyền xóa thông báo!", "warn");
+    async ancRecallNotice(id) {
       const y = getActiveYear();
       const list = window.GDNN_HUB.ensureAgencyNotices(y);
       const n = list.find(x => x.id === id);
-      if (!n || !confirm(`Xóa thông báo "${n.title}" khỏi bảng tin cơ quan?`)) return;
+      if (!n) return;
+      if (!window.GDNN_HUB.canRecallAgencyNotice(currentUser, n)) {
+        return toast("🔒 Bạn chỉ có thể thu hồi thông báo do chính mình / bộ phận mình đăng!", "warn");
+      }
+      if (!confirm(`Thu hồi thông báo "${n.title}" khỏi bảng tin chung để chỉnh sửa và đưa lên lại?`)) return;
+      window.GDNN_HUB.recallAgencyNotice(y, id, currentUser || { fullName: getActiveActorName(), username: "admin" });
+      if (ancActiveViewId === id) ancActiveViewId = "";
+      await save();
+      renderCurrentModule();
+      toast(`↩️ Đã thu hồi "${n.title}". Bấm "📥 Tải lại nội dung & Đưa lên lại" khi muốn chỉnh sửa đăng tiếp!`, "warn");
+    },
+
+    ancReloadAndEditNotice(id) {
+      const y = getActiveYear();
+      const n = window.GDNN_HUB.ensureAgencyNotices(y).find(x => x.id === id);
+      if (!n) return;
+      if (!window.GDNN_HUB.canRecallAgencyNotice(currentUser, n)) {
+        return toast("🔒 Bạn không có quyền tải lại thông báo này!", "warn");
+      }
+      this.ancOpenEditorModal(id);
+      toast(`📥 Đã tải lại nội dung "${n.title}" vào khung soạn thảo — chỉnh sửa xong bấm lưu để đưa lên lại!`, "info");
+    },
+
+    async ancDeleteNotice(id) {
+      if (!window.GDNN_HUB.canDeleteAgencyNotice(currentUser)) {
+        return toast("🔒 Chỉ Quản trị viên (Admin) hoặc Ban Giám đốc (Giám đốc & 2 Phó Giám đốc) mới có quyền Xóa thông báo! Các bộ phận khác vui lòng dùng nút ↩️ Thu hồi.", "warn");
+      }
+      const y = getActiveYear();
+      const list = window.GDNN_HUB.ensureAgencyNotices(y);
+      const n = list.find(x => x.id === id);
+      if (!n || !confirm(`Xóa vĩnh viễn thông báo "${n.title}" trên toàn bộ 15 máy?`)) return;
       y.agencyNotices = list.filter(x => x.id !== id);
       agencyNoticeBlobs.delete(id);
       await window.GDNN_DB.deleteBlobFile("anc:" + id);
       if (ancActiveViewId === id) ancActiveViewId = "";
+      if (window.GDNN_CLOUD && window.GDNN_CLOUD.markRecordDeleted) {
+        await window.GDNN_CLOUD.markRecordDeleted(state, y.id, "notices", id, (currentUser && currentUser.username) || "admin");
+      }
       await save();
       renderCurrentModule();
-      toast(`🗑️ Đã xóa thông báo "${n.title}"!`, "warn");
+      toast(`🗑️ Đã xóa vĩnh viễn thông báo "${n.title}" và đồng bộ xóa lên Supabase Cloud!`, "warn");
     },
 
     // --- THƯ VIỆN CÁ NHÂN & THƯ VIỆN TRUNG TÂM (BGĐ) — BẢO MẬT & ĐỦ ICON ⬆ TẢI LÊN / ↓ TẢI XUỐNG (v3.9.6) ---
@@ -13140,7 +13269,7 @@
     },
 
     closeActiveWorkspacePanel() {
-      if (activeModule === "thongbaocq" || activeModule === "thuvien_cn") {
+      if (activeModule === "thongbaocq" || activeModule === "thuvien_cn" || activeModule === "hoatdongcm") {
         switchModule("dashboard");
         return;
       }
@@ -16934,13 +17063,16 @@
     async testSupabaseNow() {
       const sUrlEl = document.getElementById("set-supa-url") || document.getElementById("supa-url");
       const sKeyEl = document.getElementById("set-supa-key") || document.getElementById("supa-key");
-      const u = (sUrlEl ? sUrlEl.value : ((state.auth && state.auth.supabaseUrl) || state.settings.supabaseUrl || "")).trim().replace(/\/+$/, "");
-      const k = (sKeyEl ? sKeyEl.value : ((state.auth && state.auth.supabaseAnonKey) || state.settings.supabaseAnonKey || "")).trim();
-      if (u) { state.settings.supabaseUrl = u; if (state.auth) state.auth.supabaseUrl = u; }
-      if (k) { state.settings.supabaseAnonKey = k; if (state.auth) state.auth.supabaseAnonKey = k; }
+      const cfg = window.GDNN_CLOUD.getSupabaseConfig(state);
+      const uInput = (sUrlEl ? sUrlEl.value : "").trim().replace(/\/+$/, "");
+      const kInput = (sKeyEl ? sKeyEl.value : "").trim();
+      const u = uInput || cfg.url;
+      const k = kInput || cfg.anonKey;
+      if (uInput) { state.settings.supabaseUrl = uInput; if (state.auth) state.auth.supabaseUrl = uInput; }
+      if (kInput) { state.settings.supabaseAnonKey = kInput; if (state.auth) state.auth.supabaseAnonKey = kInput; }
       await save();
       toast("⏳ Đang kiểm tra kết nối 3 bảng trên Supabase...", "info");
-      const r = await window.GDNN_CLOUD.testSupabaseConnection(u, k);
+      const r = await window.GDNN_CLOUD.testSupabaseConnection(u, k, state);
       cloudTestStatus = { type: r.ok ? "ok" : "warn", msg: r.message };
       renderCurrentModule();
       toast(r.message, r.ok ? "ok" : "warn");

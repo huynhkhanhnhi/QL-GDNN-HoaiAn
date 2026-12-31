@@ -81,7 +81,11 @@ create policy "gdnn_records_all" on public.gdnn_records for all to anon, authent
     { table: "notices",            field: "agencyNotices",         idField: "id" },
     { table: "notifications",      field: "notifications",         idField: "id" },
     { table: "book_library",       field: "bookLibrary",           idField: "id" },
-    { table: "soccc_vault",        field: "socccVault",            idField: "id" }
+    { table: "soccc_vault",        field: "socccVault",            idField: "id" },
+    { table: "cm_posts",           field: "cmPosts",               idField: "id" },
+    { table: "cm_comments",        field: "cmComments",            idField: "id" },
+    { table: "cm_votes",           field: "cmVotes",               idField: "id" },
+    { table: "cm_chat",            field: "cmChat",                idField: "id" }
   ];
 
   // Danh sách các bảng đối tượng (Map theo khóa: lopId / username) cấp Năm học
@@ -418,6 +422,22 @@ create policy "gdnn_records_all" on public.gdnn_records for all to anon, authent
         });
       });
 
+      // 1b-cm. Cấu hình phòng Hoạt động chuyên môn (`cm_config`)
+      if (y.cmConfig && typeof y.cmConfig === "object") {
+        const tsCm = touchTs(y.cmConfig);
+        rows.push({
+          pk: makePk(y.id, "cm_config", "default"),
+          year_id: y.id,
+          table_name: "cm_config",
+          record_id: "default",
+          owner_username: "",
+          payload: y.cmConfig,
+          deleted: false,
+          updated_by: String(y.cmConfig._updatedBy || actorUsername),
+          updated_at: tsCm
+        });
+      }
+
       // 1b. Chỉ tiêu tuyển sinh 9 xã (`quotas`)
       if (y.admissionQuotas && typeof y.admissionQuotas === "object") {
         const ts = touchTs(y.admissionQuotas);
@@ -524,6 +544,24 @@ create policy "gdnn_records_all" on public.gdnn_records for all to anon, authent
       });
     }
 
+    // 5. Đẩy các bản ghi xóa mềm (tombstones) để xóa dứt điểm trên 15 máy không bị kéo lại!
+    if (state._deletedRecords && typeof state._deletedRecords === "object") {
+      Object.values(state._deletedRecords).forEach(delRec => {
+        if (!delRec || !delRec.pk) return;
+        rows.push({
+          pk: delRec.pk,
+          year_id: delRec.year_id || "GLOBAL",
+          table_name: delRec.table_name || "",
+          record_id: delRec.record_id || "",
+          owner_username: "",
+          payload: { _deleted: true, _updatedAt: delRec.updated_at || nowIso },
+          deleted: true,
+          updated_by: String(delRec.deleted_by || actorUsername),
+          updated_at: delRec.updated_at || nowIso
+        });
+      });
+    }
+
     return rows;
   }
 
@@ -549,11 +587,25 @@ create policy "gdnn_records_all" on public.gdnn_records for all to anon, authent
 
     const arrDefByTable = new Map(YEAR_ARRAY_TABLES.map(d => [d.table, d]));
     const mapDefByTable = new Map(YEAR_MAP_TABLES.map(d => [d.table, d]));
+    if (!state._deletedRecords || typeof state._deletedRecords !== "object") state._deletedRecords = {};
 
     (remoteRows || []).forEach(r => {
       if (!r || !r.table_name || (!r.deleted && !r.payload)) return;
       const rawP = (r.payload && typeof r.payload === "object") ? r.payload : {};
       const rMs = parseTsMs(r.updated_at || rawP._updatedAt);
+      const localDel = state._deletedRecords[r.pk];
+      const localDelMs = localDel ? parseTsMs(localDel.updated_at) : 0;
+      if (r.deleted) {
+        if (rMs >= localDelMs) {
+          state._deletedRecords[r.pk] = {
+            pk: r.pk, year_id: r.year_id, table_name: r.table_name,
+            record_id: r.record_id, deleted_by: r.updated_by || "", updated_at: r.updated_at || new Date().toISOString()
+          };
+        }
+      } else if (localDelMs && localDelMs >= rMs) {
+        // Máy này đã xóa bản ghi mới hơn bản chưa xóa trên Cloud -> giữ trạng thái đã xóa, không kéo lại!
+        return;
+      }
       const rPayload = Object.assign({}, rawP, { _updatedAt: r.updated_at || rawP._updatedAt || new Date().toISOString(), _updatedBy: r.updated_by || "" });
 
       if (r.year_id === "GLOBAL" && r.table_name === "signing_audit") {
@@ -596,6 +648,14 @@ create policy "gdnn_records_all" on public.gdnn_records for all to anon, authent
       const y = ensureYear(r.year_id);
       if (!y) return;
 
+      if (r.table_name === "cm_config" && !r.deleted) {
+        if (!y.cmConfig || rMs > parseTsMs(y.cmConfig._updatedAt)) {
+          y.cmConfig = rPayload;
+          pulledUpdated++;
+        }
+        return;
+      }
+
       if (r.table_name === "quotas" && !r.deleted) {
         if (!y.admissionQuotas || rMs > parseTsMs(y.admissionQuotas._updatedAt)) {
           y.admissionQuotas = rPayload;
@@ -609,7 +669,21 @@ create policy "gdnn_records_all" on public.gdnn_records for all to anon, authent
         if (!Array.isArray(y[arrDef.field])) y[arrDef.field] = [];
         const list = y[arrDef.field];
         const idx = list.findIndex(x => String(x[arrDef.idField]) === String(r.record_id));
-        if (r.deleted) { if (idx >= 0) list.splice(idx, 1); return; }
+        if (r.deleted) { if (idx >= 0) { list.splice(idx, 1); pulledUpdated++; } return; }
+        if (r.table_name === "admissions") {
+          if (rPayload.status === "cho_ban_ts" || rPayload.status === "ban_ts_da_duyet" || rPayload.boardApproved) {
+            rPayload.teacherApproved = true;
+            if (!rPayload.teacherApprovedAt) rPayload.teacherApprovedAt = rPayload.submittedToBoardAt || rPayload.boardApprovedAt || rPayload.updatedAt || "";
+          }
+          if (idx >= 0) {
+            const loc = list[idx];
+            if (loc && loc.teacherApproved && !rPayload.teacherApproved && rPayload.status !== "ban_ts_tra_sua" && rPayload.status !== "gv_thu_hoi") {
+              rPayload.teacherApproved = true;
+              rPayload.teacherApprovedAt = rPayload.teacherApprovedAt || loc.teacherApprovedAt || "";
+              rPayload.teacherApprovedBy = rPayload.teacherApprovedBy || loc.teacherApprovedBy || "";
+            }
+          }
+        }
         if (idx < 0) { list.push(rPayload); pulledNew++; }
         else if (rMs > parseTsMs(list[idx]._updatedAt)) { list[idx] = rPayload; pulledUpdated++; }
         return;
@@ -628,9 +702,10 @@ create policy "gdnn_records_all" on public.gdnn_records for all to anon, authent
     return { pulledNew, pulledUpdated };
   }
 
-  async function testSupabaseConnection(url, anonKey) {
-    const cleanUrl = String(url || "").trim().replace(/\/+$/, "");
-    const cleanKey = String(anonKey || "").trim();
+  async function testSupabaseConnection(url, anonKey, stateFallback = null) {
+    const cfg = getSupabaseConfig(stateFallback);
+    const cleanUrl = String(url || cfg.url || "").trim().replace(/\/+$/, "");
+    const cleanKey = String(anonKey || cfg.anonKey || "").trim();
     if (!cleanUrl || !cleanKey) return { ok: false, message: "Vui lòng nhập đủ Supabase Project URL và Public Key (sb_publishable_... hoặc Anon eyJ...)!" };
     if (isSecretKey(cleanKey)) {
       return { ok: false, message: "⚠️ Không được dùng Secret Key (sb_secret_...) trên trình duyệt! Hãy chọn Publishable Key (sb_publishable_...) hoặc Legacy Anon Key (eyJ...) trong Project Settings → API Keys." };
@@ -814,6 +889,45 @@ create policy "gdnn_records_all" on public.gdnn_records for all to anon, authent
     }
   }
 
+  async function markRecordDeleted(state, yearId, tableName, recordId, actorUsername = "admin") {
+    if (!state || !tableName || !recordId) return { ok: false, skipped: true };
+    const nowIso = new Date().toISOString();
+    const pk = makePk(yearId || "GLOBAL", tableName, recordId);
+    if (!state._deletedRecords || typeof state._deletedRecords !== "object") state._deletedRecords = {};
+    state._deletedRecords[pk] = {
+      pk,
+      year_id: yearId || "GLOBAL",
+      table_name: tableName,
+      record_id: String(recordId),
+      deleted_by: String(actorUsername || "admin"),
+      updated_at: nowIso
+    };
+    const cfg = getSupabaseConfig(state);
+    if (!cfg.configured || (typeof navigator !== "undefined" && !navigator.onLine)) {
+      return { ok: true, queued: true };
+    }
+    try {
+      const res = await fetch(`${cfg.url}/rest/v1/gdnn_records?on_conflict=pk`, {
+        method: "POST",
+        headers: supaHeaders(cfg.anonKey, { "Prefer": "resolution=merge-duplicates,return=minimal" }),
+        body: JSON.stringify([{
+          pk,
+          year_id: yearId || "GLOBAL",
+          table_name: tableName,
+          record_id: String(recordId),
+          owner_username: "",
+          payload: { _deleted: true, _updatedAt: nowIso },
+          deleted: true,
+          updated_by: String(actorUsername || "admin"),
+          updated_at: nowIso
+        }])
+      });
+      return { ok: res.ok, status: res.status };
+    } catch (err) {
+      return { ok: false, queued: true, message: err.message || String(err) };
+    }
+  }
+
   async function deleteUserOnCloud(state, userId) {
     const cfg = getSupabaseConfig(state);
     if (!cfg.configured || !userId || (typeof navigator !== "undefined" && !navigator.onLine)) return { ok: false, skipped: true };
@@ -900,6 +1014,7 @@ create policy "gdnn_records_all" on public.gdnn_records for all to anon, authent
     mergeRemoteRowsIntoState,
     testSupabaseConnection,
     syncTwoWay,
+    markRecordDeleted,
     deleteUserOnCloud,
     purgeDraftRecordsOnCloud,
     encodeCloudConfigToken,

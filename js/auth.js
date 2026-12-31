@@ -39,6 +39,7 @@ window.GDNN_AUTH = (function () {
     { key: "bantuyensinh", label: "Ban Tuyển sinh & Chỉ tiêu 9 Xã" },
     { key: "hoso", label: "Hồ sơ Giáo viên" },
     { key: "hosotrungtam", label: "Hồ sơ Trung tâm (Mở lớp • Chứng từ • Chuyên môn)" },
+    { key: "hoatdongcm", label: "Hoạt động chuyên môn (Nhóm trao đổi • Bỏ phiếu • Lịch vạn niên)" },
     { key: "inbang", label: "Giáo vụ, VPP & In Bằng" },
     { key: "chiphi", label: "Hồ sơ Kế toán & Dự toán" },
     { key: "storage", label: "Lưu trữ & Tải về (QL-GDNN)" },
@@ -49,14 +50,14 @@ window.GDNN_AUTH = (function () {
   // DANH MỤC CHI TIẾT TỪNG THẺ CON (SUB-TAB) TRONG MỌI PHÂN HỆ — PHÂN QUYỀN NÂNG CAO (v1.0.1)
   const MODULE_SUBTABS = {
     tuyensinh: [
-      { key: "dauvao",  label: "1. Khởi tạo Lớp & Đầu vào" },
-      { key: "hocvien", label: "2. DS HV & Checklist 6/6" },
+      { key: "hocvien", label: "1. DS HV & Checklist 6/6" },
+      { key: "dauvao",  label: "2. Khởi tạo Lớp & Đầu vào" },
       { key: "dangky",  label: "3. Bộ Hồ sơ ĐK (0 → 4)" }
     ],
     bantuyensinh: [
       { key: "quotas",   label: "1. Chỉ tiêu 9 Xã (NN & Phi NN)" },
-      { key: "folder",   label: "2. Thư mục Lớp Ban Tuyển sinh" },
-      { key: "tracking", label: "3. Bảng Theo dõi & Báo cáo" }
+      { key: "tracking", label: "2. Bảng Theo dõi & Báo cáo Tuyển sinh" },
+      { key: "folder",   label: "3. Thư mục Lớp Ban Tuyển sinh" }
     ],
     hoso: [
       { key: "giaotrinh", label: "1. Kho Giáo trình" },
@@ -123,7 +124,8 @@ window.GDNN_AUTH = (function () {
     { key: "canManageVppAndCert",      group: "Giáo vụ & Bằng",  label: "Lập VPP, Xuất In Bằng & Chốt Sổ gốc",      desc: "Lập ký nhận VPP gửi Kế toán, xuất Word chứng chỉ và khóa Sổ gốc SOCCC." },
     { key: "canManageAccounting",      group: "Kế toán & Ngân",  label: "Đối chiếu chứng từ & Chốt Xã giải ngân",   desc: "Điều chỉnh dự toán QĐ 3966, xác nhận đủ chứng từ và chốt giải ngân 9 Xã." },
     { key: "canManagePortalUI",        group: "Hệ thống",        label: "Quản lý Banner & 10 ảnh Cổng Đăng nhập",   desc: "Thay đổi ảnh Banner xanh dương và bộ 10 ảnh trình chiếu ngoài bìa." },
-    { key: "canCreateAcademicYear",    group: "Hệ thống",        label: "Khởi tạo Năm học mới (+ Khởi tạo năm học)", desc: "Mặc định chỉ Admin được khởi tạo năm học mới; Ban Giám đốc chỉ làm được khi Admin cấp quyền." }
+    { key: "canCreateAcademicYear",    group: "Hệ thống",        label: "Khởi tạo Năm học mới (+ Khởi tạo năm học)", desc: "Mặc định chỉ Admin được khởi tạo năm học mới; Ban Giám đốc chỉ làm được khi Admin cấp quyền." },
+    { key: "canAccessProfRoom",        group: "Hoạt động CM",    label: "Vào phòng Hoạt động chuyên môn (Cấp cho BGĐ)", desc: "Tổ trưởng, Tổ phó, Giáo viên mặc định được vào; Ban Giám đốc chỉ vào được khi được phân quyền." }
   ];
 
   function allSubTabsMap() {
@@ -184,6 +186,7 @@ window.GDNN_AUTH = (function () {
       sp.canUpdateDeleteClassDS = true;
       sp.canUploadTextbook = true;
       sp.canUseNotebookAI = true;
+      sp.canAccessProfRoom = true;
     } else if (role === "ban_tuyen_sinh") {
       sp.canEditTT77Code = true;
       sp.canManageQuotas = true;
@@ -200,6 +203,7 @@ window.GDNN_AUTH = (function () {
     } else if (role === "to_truong" || role === "to_pho") {
       sp.canUploadTextbook = true;
       sp.canUseNotebookAI = true;
+      sp.canAccessProfRoom = true;
     }
     return sp;
   }
@@ -223,7 +227,7 @@ window.GDNN_AUTH = (function () {
     org_head: {
       label: "Tổ trưởng / Tổ phó CM (Kiểm duyệt cấp Tổ Thư viện Sổ sách)",
       canView: true, canEdit: false, canDelete: false, canDownload: true, canSign: true, canApprove: true, canAdmissionBoard: false, canViewAudit: false,
-      allowedModules: ["dashboard", "tracuu", "vienchuc", "hosotrungtam", "storage"]
+      allowedModules: ["dashboard", "tracuu", "vienchuc", "hosotrungtam", "hoatdongcm", "storage"]
     },
     accountant_full: {
       label: "Kế toán Trung tâm (Hồ sơ Kế toán giải ngân 9 Xã • Dự toán QĐ 3966)",
@@ -233,7 +237,7 @@ window.GDNN_AUTH = (function () {
     full_teacher: {
       label: "Giáo viên giảng dạy (Khởi tạo Đầu vào • Hồ sơ Giáo viên, Giáo án, Đề KT, Điểm & Nộp duyệt)",
       canView: true, canEdit: true, canDelete: true, canDownload: true, canSign: true, canApprove: false, canAdmissionBoard: false, canViewAudit: false,
-      allowedModules: ["dashboard", "tracuu", "vienchuc", "tuyensinh", "hoso", "hosotrungtam", "storage"]
+      allowedModules: ["dashboard", "tracuu", "vienchuc", "tuyensinh", "hoso", "hosotrungtam", "hoatdongcm", "storage"]
     },
     view_only: {
       label: "Chỉ xem (Không sửa, không xóa, không tải, không ký)",
@@ -1105,6 +1109,20 @@ window.GDNN_AUTH = (function () {
     if (modKey === "thuvien") return p.allowedModules.includes("hosotrungtam") && canAccessSubTab(user, "hosotrungtam", "chuyenmon");
     if (modKey === "bantuyensinh") {
       return p.allowedModules.includes("bantuyensinh") && (p.canAdmissionBoard || user.role === "ban_tuyen_sinh");
+    }
+    if (modKey === "hoatdongcm") {
+      if (window.GDNN_CM && typeof window.GDNN_CM.isUserAllowedInRoom === "function" && window.GDNN_APP && window.GDNN_APP.getAppCtx) {
+        const c = window.GDNN_APP.getAppCtx();
+        if (c && c.state) return window.GDNN_CM.isUserAllowedInRoom(c.state, user);
+      }
+      const r = String(user.role || "").toLowerCase();
+      if (r === "giam_doc" || r === "pho_giam_doc") {
+        return Boolean((p.specialPerms && p.specialPerms.canAccessProfRoom) || p.allowedModules.includes("hoatdongcm"));
+      }
+      if (["to_truong", "to_pho", "teacher"].includes(r)) {
+        return !(p.permMode === "manual" && p.specialPerms && p.specialPerms.canAccessProfRoom === false);
+      }
+      return Boolean((p.specialPerms && p.specialPerms.canAccessProfRoom) || p.allowedModules.includes("hoatdongcm"));
     }
     return p.allowedModules.includes(modKey);
   }

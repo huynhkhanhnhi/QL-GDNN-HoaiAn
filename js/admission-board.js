@@ -190,6 +190,17 @@ window.GDNN_ADMISSION = (function () {
     if (!Array.isArray(y.admissionSubmissions)) {
       y.admissionSubmissions = [];
     }
+    // Đồng nhất trạng thái GV đã duyệt với trạng thái đã gửi / Ban TS đã duyệt (khắc phục lệch trạng thái 2 máy)
+    y.admissionSubmissions.forEach(s => {
+      if (!s || typeof s !== "object") return;
+      if (s.status === "cho_ban_ts" || s.status === "ban_ts_da_duyet" || s.boardApproved) {
+        if (!s.teacherApproved) {
+          s.teacherApproved = true;
+          s.teacherApprovedAt = s.teacherApprovedAt || s.submittedToBoardAt || s.boardApprovedAt || s.updatedAt || "";
+          s.teacherApprovedBy = s.teacherApprovedBy || s.nguoiTuyenSinh || "Giáo viên";
+        }
+      }
+    });
     return { quotas: y.admissionQuotas, submissions: y.admissionSubmissions };
   }
 
@@ -615,6 +626,7 @@ window.GDNN_ADMISSION = (function () {
         if (payload.students !== undefined) ex.students = students;
         if (payload.linkedLopId) ex.linkedLopId = payload.linkedLopId;
         ex.updatedAt = nowStr;
+        ex._updatedAt = new Date().toISOString();
         return ex;
       }
     }
@@ -648,6 +660,7 @@ window.GDNN_ADMISSION = (function () {
       issuedToClassAt: "",
       createdAt: nowStr,
       updatedAt: nowStr,
+      _updatedAt: new Date().toISOString(),
       history: [{
         action: "Khởi tạo danh sách tuyển sinh đầu vào",
         actor: cleanStr(payload.nguoiTuyenSinh || "Giáo viên"),
@@ -674,6 +687,7 @@ window.GDNN_ADMISSION = (function () {
       sub.status = "gv_da_duyet";
     }
     sub.updatedAt = nowStr;
+    sub._updatedAt = new Date().toISOString();
     sub.history = sub.history || [];
     sub.history.push({ action: "✅ Giáo viên rà soát & xác nhận chuẩn dữ liệu đầu vào", actor: sub.teacherApprovedBy, note: `Xác nhận ${sub.students.length} học viên hợp lệ`, time: nowStr });
     return { ok: true, sub };
@@ -695,6 +709,7 @@ window.GDNN_ADMISSION = (function () {
     sub.status = "cho_ban_ts";
     sub.submittedToBoardAt = nowStr;
     sub.updatedAt = nowStr;
+    sub._updatedAt = new Date().toISOString();
     sub.history = sub.history || [];
     sub.history.push({ action: "📤 Gửi danh sách lên Thư mục Ban Tuyển sinh", actor: actorName || sub.nguoiTuyenSinh || "Giáo viên", note: note || `Trình Ban Tuyển sinh xét duyệt ${sub.students.length} HV (${sub.commune})`, time: nowStr });
     return { ok: true, sub };
@@ -742,6 +757,7 @@ window.GDNN_ADMISSION = (function () {
       if (fileName) sub.sourceFileName = cleanStr(fileName);
     }
     sub.updatedAt = nowStr;
+    sub._updatedAt = new Date().toISOString();
     sub.history = sub.history || [];
     sub.history.push({
       action: alreadyPublished
@@ -763,6 +779,7 @@ window.GDNN_ADMISSION = (function () {
     sub.draftSourceFileName = "";
     sub.draftUpdatedAt = "";
     sub.updatedAt = new Date().toLocaleString("vi-VN");
+    sub._updatedAt = new Date().toISOString();
     sub.history = sub.history || [];
     sub.history.push({
       action: "↩️ Hủy bản nháp chỉnh sửa (giữ nguyên bản đã duyệt)",
@@ -802,6 +819,7 @@ window.GDNN_ADMISSION = (function () {
       sub.submittedToBoardAt = nowStr;
     }
     sub.updatedAt = nowStr;
+    sub._updatedAt = new Date().toISOString();
     sub.history = sub.history || [];
     sub.history.push({
       action: wasAlreadyApprovedByBoard
@@ -825,6 +843,7 @@ window.GDNN_ADMISSION = (function () {
     sub.status = "gv_thu_hoi";
     sub.teacherApproved = false;
     sub.updatedAt = nowStr;
+    sub._updatedAt = new Date().toISOString();
     sub.history = sub.history || [];
     sub.history.push({ action: "↩️ Giáo viên thu hồi danh sách để chỉnh sửa lại", actor: actorName || sub.nguoiTuyenSinh || "Giáo viên", note: reason || "Thu hồi về để bổ sung / chỉnh sửa thông tin học viên", time: nowStr });
     return { ok: true, sub };
@@ -843,11 +862,17 @@ window.GDNN_ADMISSION = (function () {
 
     sub.status = "ban_ts_da_duyet";
     sub.boardApproved = true;
+    if (!sub.teacherApproved) {
+      sub.teacherApproved = true;
+      sub.teacherApprovedAt = sub.teacherApprovedAt || sub.submittedToBoardAt || nowStr;
+      sub.teacherApprovedBy = sub.teacherApprovedBy || sub.nguoiTuyenSinh || "Giáo viên";
+    }
     sub.boardApprovedAt = nowStr;
     sub.boardApprovedBy = actorName;
     sub.boardSignatureHash = hash;
     if (sigImg) sub.boardSigImg = sigImg;
     sub.updatedAt = nowStr;
+    sub._updatedAt = new Date().toISOString();
     sub.history = sub.history || [];
     sub.history.push({ action: "🏛️ Ban Tuyển sinh Duyệt & Ký số ban hành", actor: actorName, note: (note || "Đã đối soát chỉ tiêu & phê duyệt danh sách trúng tuyển") + ` • Mã ký: ${hash}`, time: nowStr });
     return { ok: true, sub, hash };
@@ -863,6 +888,7 @@ window.GDNN_ADMISSION = (function () {
     sub.boardApproved = false;
     sub.teacherApproved = false;
     sub.updatedAt = nowStr;
+    sub._updatedAt = new Date().toISOString();
     sub.history = sub.history || [];
     sub.history.push({ action: "🔁 Ban Tuyển sinh trả lại • Yêu cầu chỉnh sửa", actor: (actor && actor.fullName) || "Ban Tuyển sinh", note: cleanReason, time: nowStr });
     return { ok: true, sub };
