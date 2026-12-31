@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ql-gdnn-hoaian-v1.0.1.1.2';
+const CACHE_NAME = 'ql-gdnn-hoaian-v1.0.2';
 const ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const ASSETS = [
   './manifest.json',
   './css/style.css',
   './css/ui-menu-win11.css',
+  './css/chuyenmon.css',
   './css/print.css',
   './assets/logo-gdnn.svg',
   './assets/header-campus-bg.svg',
@@ -52,6 +53,8 @@ const ASSETS = [
   './js/agency-hub.js',
   './js/search-engine.js',
   './js/ui-menu-win11.js',
+  './js/lich-van-nien.js',
+  './js/chuyenmon.js',
   './js/app.js'
 ];
 
